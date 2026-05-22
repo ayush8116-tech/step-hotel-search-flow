@@ -26,9 +26,18 @@ export const createApp = (searchHotels : SearchHotelsRepo) => {
     const hotelDetails = await c.req.json();
     
     const { success } = await hotelRepo.createHotel(hotelDetails);
-
+    
     return c.json(success);
   })
+  
+  app.post("api/allocate/rooms", async (c: Context) => {
+    const body = await c.req.json();
+    const hotelRepo = c.get("search-hotels-repo");
+
+    const {success} = await hotelRepo.allocateRooms(body);
+
+    return c.json(success);
+  }) 
 
   return app;
 }

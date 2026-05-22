@@ -1,4 +1,4 @@
-import { Collection } from "mongodb";
+import { Collection, ObjectId } from "mongodb";
 
 export interface Hotels {
   name : string,
@@ -26,6 +26,17 @@ export class SearchHotelsRepo {
   createHotel(hotel : Hotel) {
     const newHotel = {...hotel, availableRooms : hotel.totalRooms };
     this.#hotels.insertOne(newHotel);
+
+    return {success : true};
+  }
+
+  async allocateRooms({rooms, hotel_id} : {rooms : number, hotel_id : string}) {
+    const hotel = await this.#hotels.findOne({_id : new ObjectId(hotel_id)});
+    console.log(rooms, hotel);
+    
+    if(hotel !== null) {
+      this.#hotels.updateOne({_id : new ObjectId(hotel_id)}, {$set : {availableRooms : hotel.availableRooms - rooms}})
+    }
 
     return {success : true};
   }
