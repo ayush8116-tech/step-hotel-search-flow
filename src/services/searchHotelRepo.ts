@@ -32,12 +32,11 @@ export class SearchHotelsRepo {
 
   async allocateRooms({rooms, hotel_id} : {rooms : number, hotel_id : string}) {
     const hotel = await this.#hotels.findOne({_id : new ObjectId(hotel_id)});
-    console.log(rooms, hotel);
     
-    if(hotel !== null) {
-      this.#hotels.updateOne({_id : new ObjectId(hotel_id)}, {$set : {availableRooms : hotel.availableRooms - rooms}})
-    }
-
+    if(!hotel) return {success:false};
+    
+    this.#hotels.updateOne({_id : new ObjectId(hotel_id)}, {$set : {availableRooms : hotel.availableRooms - rooms}})
+ 
     return {success : true};
   }
 }
